@@ -2,66 +2,51 @@
 
 ## Summary
 
-Readiness check started for Step 00 (not graded). This file records setup progress and check status for the seven readiness skills. **No command outputs, screenshots, or test results are recorded in this file yet, so no check is marked passed.** Items below are pending until there is clear evidence.
+Step 00 readiness check in progress: 5 of 7 checks have sufficient evidence (Checks 2, 3, 4, 5 and 6 are PASS); Checks 1 and 7 are INCOMPLETE. This file records verified tool versions, check statuses, evidence and remaining work for the seven readiness skills.
 
-## Topics covered (from Step 00)
-
-1. **Git and GitHub** - fork/clone in GitHub Desktop, read diffs, commit, tag (`step-00-done`), push.
-2. **The terminal** - run commands, read output/errors, understand environment variables.
-3. **Reading TypeScript** - read function signatures, Zod validation, `async`/`await`, error handling.
-4. **HTTP, JSON and APIs** - request/response parts, status codes, JSON bodies, `Authorization: Bearer`.
-5. **SQL basics** - `SELECT`, `WHERE`, `JOIN`, `GROUP BY`, primary/foreign keys.
-6. **Keeping secrets safe** - `.dev.vars`, `cf workers secrets update`, `.gitignore`, key rotation if leaked.
-7. **Working with Claude in a Claude project** - project setup, plan before acting, permissions, "never commit/push" rule, using skills.
-
-## Tool versions (evidence required)
-
-No version command output is recorded in this file.
+## Tool versions (verified)
 
 | Tool | Version | Evidence / Notes |
 | --- | --- | --- |
-| Node.js (24.22.1+ required) | Pending | No `node --version` output recorded |
-| npm | Pending | No `npm --version` output recorded |
-| git | Pending | No `git --version` output recorded |
-| cf (Cloudflare CLI) | Pending | No `npx cf --version` output recorded |
+| Node.js (24.22.1+ required) | v24.24.0 | `node --version` output verified; meets the 24.22.1+ requirement |
+| npm | 12.2.3 | `npm --version` output verified |
+| git | 2.56.1.windows.2 | `git --version` output verified |
+| cf (Cloudflare CLI) | 1.4.0 | `npx --no-install cf --version` output verified |
+| Wrangler | 4.177.0 | `npx --no-install wrangler --version` output verified |
 
-## Check status (evidence-based)
+## Check status
 
-| Check | Status | Evidence recorded in this file | What I read |
-| --- | --- | --- | --- |
-| 1. Git and GitHub | Pending | None. No evidence of fork/clone in GitHub Desktop, diff review, commit, `step-00-done` tag, or push to fork. |  |
-| 2. The terminal | Pending | None. No terminal command outputs or environment-variable test result recorded. |  |
-| 3. Reading TypeScript | Pending | None. No answers recorded for the `checkStock` questions. |  |
-| 4. HTTP, JSON and APIs | Pending | None. No `curl`/HTTP response evidence or status-code answers recorded. |  |
-| 5. SQL basics | Pending | None. No SQL result prediction/answer recorded. |  |
-| 6. Keeping secrets safe | Pending | None. No `.gitignore`/secrets-handling answers or leak-response evidence recorded. |  |
-| 7. Working with Claude in a Claude project | Pending | None. No Claude project setup evidence, permission/plan evidence, skill-use evidence, or "no self-commit" evidence recorded. Using OpenCode is not evidence of completing the Claude project check. |  |
+| Check | Status | Evidence recorded |
+| --- | --- | --- |
+| 1. Git and GitHub | INCOMPLETE | Verified by read-only Git commands: branch `main` tracks `origin/main`; `origin` = `https://github.com/codewithhoney24/learn-mcp.git`, `upstream` = `https://github.com/panaversity/learn-mcp.git`; latest commit `cea7dbf step-00: readiness check`; local tag `step-00-done` and remote `refs/tags/step-00-done` both point to `cea7dbf`. Committed `step-00-readiness-check/NOTES.md` at `cea7dbf` is still the older "Pending / no evidence" draft, while the updated evidence in this working tree is uncommitted. Missing: final `NOTES.md` committed and pushed with the step's tag; one-sentence description of the diff read in GitHub Desktop. No tag was moved or recreated. |
+| 2. The terminal | PASS | Verified command outputs: `node --version` = `v24.24.0` (meets 24.22.1+), `npm --version` = `12.2.3`, `git --version` = `git version 2.56.1.windows.2`, `npx --no-install cf --version` = `1.4.0`, `npx --no-install wrangler --version` = `4.177.0`; repository path `C:\Users\Xpert\Documents\GitHub\learn-mcp`. Environment variable test: in the session where `$env:STOCKROOM_ENV='dev'` was set, `set-in-this-session=dev`; an independently opened fresh PowerShell session printed `fresh-independent-session STOCKROOM_ENV=[]` (empty). An earlier child PowerShell launched from the setting process printed `in-new-process=dev` **because the child inherited the parent's environment**, so that child test alone does NOT prove the behavior of an independently opened new terminal; the fresh independent session does verify that a new session does not have the variable. Learner's own explanation of why the new window prints nothing (verbatim): "The environment variable is set only in the same PowerShell session. A new PowerShell window is a separate session, so it does not automatically inherit that temporary variable." `cf` check run in this agent session (not inside the learner's Claude project thread): `npx cf --version` from `C:\Users\Xpert\Documents\GitHub\learn-mcp` printed `npm notice run npx`, `npm notice run ^"cf^" --version`, `1.4.0`. What `cf` is for in this bootcamp: `cf` 1.0 (GA 8 December 2026) is Cloudflare's recommended CLI and replaces Wrangler in every step; it develops and deploys the server (`cf dev`, `cf deploy`, typed `cloudflare.config.ts`) and creates KV namespaces, D1 databases, queues and Hyperdrive configs. Claude runs every `cf` command and the learner approves and questions each one; the learner types a `cf` command themselves only for secret values (`cf workers secrets update <NAME>`) so keys never enter a chat or a file Claude reads ([Let Claude Run the Cloudflare CLI](../docs/cloudflare-cli-with-your-agent.md)). |
+| 3. Reading TypeScript | PASS | Learner answered all three original `checkStock` questions from the README without running the code: (1) returns `{ ok: false, message: "sku and a positive whole quantity are required" }` because `quantity: 2.5` fails `z.number().int().positive()` and validation stops before any fetch; (2) `await` is needed because `fetch` returns a Promise and the response must arrive before `res.ok` / `res.status` are checked; (3) on 404 returns `{ ok: false, message: "Stock service answered 404" }` because 404 is outside 200-299 so `!res.ok` is true. All three answers matched the README's expected answers. |
+| 4. HTTP, JSON and APIs | PASS | Actual `curl.exe -i -sS "https://api.github.com/repos/panaversity/learn-mcp"` output: `HTTP/1.1 200 OK`, `Content-Type: application/json; charset=utf-8`, and `"default_branch": "main"` from the JSON body. Safe missing-resource check `curl.exe -i -sS "https://api.github.com/repos/panaversity/this-repo-does-not-exist-step00-check-12345"`: `HTTP/1.1 404 Not Found`. Learner answered all parts correctly (200 OK, `application/json; charset=utf-8`, `"main"`, 404 Not Found) and explained that 200 means success and 404 means resource not found. `Authorization: Bearer <token>` carries an access token in the request header; no credentials were sent. |
+| 5. SQL basics | PASS | Actual SQL test evidence: Correctly predicted the result: `Karachi Foods | 500`. Explained that `JOIN` connects customers and orders using customer IDs (`o.customer_id = c.id`). Explained that `WHERE o.total > 100` filters out Lahore Traders' order of 50 before grouping. Explained that `GROUP BY c.name` groups orders by customer and `SUM(o.total)` calculates total sales. Learner independently answered the original SQL test correctly. Learner also identified `customers.id` as the primary key (unique identification of each customer) and `orders.customer_id` as the foreign key referencing `customers.id`. |
+| 6. Keeping secrets safe | PASS (learner-understanding evidence; no real leak/rotation performed) | Learner's fresh answers to the original README test (line 195): (1) locally a Worker reads `NEON_URL` from `.dev.vars`; (2) in production, set it with `cf workers secrets update NEON_URL`; (3) `.gitignore` contains `.dev.vars`, `.dev.vars.*`, and `!.dev.vars.example` (repo-verified at lines 12-14); (4) if a real API key is pushed to a public GitHub repository, immediately revoke/rotate the exposed key, generate a replacement, update the production secret securely, and remove the exposed key from Git history where appropriate. These match the README's expected answers, including "rotate it first" and that deleting the commit/file alone is not enough because a public fork's key may already have been copied. Not claimed as performed: no real key was leaked, revoked, or replaced. |
+| 7. Working with Claude in a Claude project | INCOMPLETE | User-confirmed (2026-12-26, not independently verified by project UI screenshot/log): Claude Project has been set up; the local `learn-mcp` folder has been added; the GitHub fork has been connected; and project instructions prohibit Claude from committing or pushing. Independently verified by read-only local checks: Claude Code CLI `2.1.358` (`C:\Users\Xpert\.local\bin\claude.exe`); `claude doctor` reports "No installation issues found", API HTTP 200, and "Not signed in to claude.ai"; `claude plugin list` shows only built-in plugins (no `mcp-server-dev` plugin installed/enabled); `~/.claude/skills` does not exist (`Test-Path` = `False`); `~/.claude.json` contains two case-variant project entries for this repo path with `hasTrustDialogAccepted=True`, `allowedTools=[]`, `mcpServers=[]`, which does not verify project instructions or a GitHub fork attachment. Repo skill files exist locally (`skills/` and `.claude/skills/`: `build-mcp-server`, `build-mcp-app`, `build-mcpb`, `work-checker`, `practice-questions`), but repo files are not evidence of Claude-account skill installation. Local safe self-tests (run in this OpenCode/terminal session, not in Claude Project and not Claude-account tests): after minimal Windows-compatibility fixes to `skills/work-checker/scripts/check.py` and `skills/practice-questions/scripts/practice.py`, `python skills/work-checker/scripts/check.py selftest` passed (38/38) and `python skills/practice-questions/scripts/practice.py selftest` passed (29/29). OpenCode usage is not a substitute for Claude Project evidence. Still missing (needs actual Claude Project evidence): plan-before-acting and permission approval/refusal demonstration; starting `build-mcp-server` skill in Claude and getting the remote-HTTP answer without editing files; permissions/folders/accounts answer checked against settings; Claude-account skill installation/availability confirmation; work-checker and practice-questions self-tests passing in Claude account/project context; confirmation that Claude made no commit. |
 
-## Setup/instructions (not completed tests)
+## Setup / submission status
 
-These are instructions from Step 00. They are not marked complete unless evidence is recorded.
+- [x] Forked this repo and cloned the fork locally (repo remotes verified: `origin` = `codewithhoney24/learn-mcp`, `upstream` = `panaversity/learn-mcp`; learner reported cloning with GitHub Desktop).
+- [ ] Claude project set up with local `learn-mcp` folder and GitHub fork — user-confirmed (2026-12-26), but independently unverified (no project UI evidence/screenshot; `~/.claude.json` only shows case-variant project path entries with `allowedTools=[]`, `mcpServers=[]`).
+- [ ] Project instructions tell Claude never to commit or push — user-confirmed (2026-12-26), but independently unverified in the Claude project settings.
+- [ ] Bootcamp skills added to Claude account (build-mcp-server, build-mcp-app, build-mcpb, work-checker, practice-questions) — not confirmed by independent evidence (`claude plugin list` shows only built-in plugins, `~/.claude/skills` does not exist; only repo skill files are visible locally).
+- [ ] Work-checker and practice-questions self-tests passed on the Claude account - not confirmed. Local OpenCode/terminal self-tests passed (`work-checker`: 38/38, `practice-questions`: 29/29) after minimal Windows-compatibility fixes; this is not Claude-account/Claude-project evidence.
+- [x] Earlier `NOTES.md` committed and pushed to fork with tag `step-00-done` (git evidence: commit `cea7dbf step-00: readiness check` tagged `step-00-done` on `origin/main`). Note: that commit contains the earlier pending draft of `NOTES.md`; the evidence in this working tree is not yet committed or tagged.
 
-- [ ] Fork this repo and clone the fork locally with GitHub Desktop.
-- [ ] Set up a Claude project with the local `learn-mcp` folder and GitHub fork.
-- [ ] Add project instructions telling Claude never to commit or push.
-- [ ] Add bootcamp skills (`build-mcp-server`, `build-mcp-app`, `build-mcpb`, `work-checker`, `practice-questions`) to the Claude account.
-- [ ] Confirm which bootcamp skills are available in the Claude project/thread.
-- [ ] Run work-checker and practice-questions self-tests (record results).
+## Remaining tasks
 
-## Tests still pending (require clear evidence)
+- [ ] Check 1 (Git and GitHub): in GitHub Desktop, review the final diff and write one sentence describing what changed, then commit to `main` with message `step-00: finalize readiness evidence` and push to origin. Because `step-00-done` is already pushed and tags are final (SUBMITTING.md section 6), do not move or delete it; if you want a new tag for this new commit, create `step-00-done-v2` on the new commit and push it. Confirm the new commit (and `step-00-done-v2`, if created) appears on your fork's GitHub page.
 
-- [ ] **Check 1 (Git/GitHub):** In GitHub Desktop, review `NOTES.md` diff, commit to `main` (`step-00: readiness check`), create tag `step-00-done`, push origin; confirm commit and tag appear on the fork.
-- [ ] **Check 2 (Terminal):** Record outputs for `node --version`, `npm --version`, `git --version`, `npx cf --version`; record env-var test (`STOCKROOM_ENV`) and explain why a new terminal loses it.
-- [ ] **Check 3 (TypeScript):** Answer the three `checkStock` questions (2.5 quantity case, why `await` before `fetch`, 404 response case).
-- [ ] **Check 4 (HTTP/JSON/APIs):** Record `curl` evidence (status code, `content-type`, `default_branch`) and expected status for a missing repo.
-- [ ] **Check 5 (SQL):** Record the predicted query result and reasoning (including why Lahore Traders does not appear).
-- [ ] **Check 6 (Secrets):** Record where `.dev.vars` is ignored, where `NEON_URL` is read locally vs production, and the first action after pushing a real key.
-- [ ] **Check 7 (Claude project):** Record evidence of Claude project setup, plan-before-acting, permission approve/refuse, `build-mcp-server` skill use, permission/account check, and no Claude-made commit. (OpenCode use does not satisfy this check.)
-- [ ] For any failed check, read the linked lessons/docs, retake the test, and record what was read plus the new result.
-- [ ] Write reflection in my own words (learned / hard + how I got past it / what I will learn next).
+## Notes on Check 7 (left INCOMPLETE by decision)
 
-## Reflection
+- Check 7 remains **INCOMPLETE**. No Check 7 investigation/testing was performed now.
+- Claude Project setup is **user-confirmed** (local `learn-mcp` folder added, GitHub fork connected, instructions prohibit Claude from committing/pushing) but **not independently verified**.
+- Local OpenCode/terminal skill self-tests passed (`work-checker` 38/38, `practice-questions` 29/29) after minimal Windows-compatibility fixes; these are **not** Claude-account or Claude Project evidence.
 
-- What I learned: Pending
-- What was hard, and how I got past it: Pending
-- What I will learn next on my own: Pending
+## Reflection (confirmed by learner)
+
+- What I learned: I learned the basics of Git, GitHub, terminal commands, TypeScript, HTTP, JSON, APIs, SQL, environment variables, and secrets safety. I also learned how to use Claude Code CLI and Claude Projects.
+- What was hard, and how I got past it: Setting up Claude Code CLI and fixing Windows PowerShell environment issues was challenging. I overcame these issues by following commands step by step and verifying the installation.
+- What I will learn next on my own: I want to improve my TypeScript, Python, MCP, AI agents, and Cloudflare Workers skills through hands-on practice.
