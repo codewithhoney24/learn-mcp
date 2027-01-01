@@ -2,11 +2,16 @@ import { McpServer } from "@modelcontextprotocol/server";
 import { createMcpHandler } from "agents/mcp/server";
 import { z } from "zod";
 
-interface ToolTextResult {
-	[key: string]: unknown;
-	content: { type: "text"; text: string }[];
-	structuredContent: Record<string, unknown>;
-}
+type ToolStructuredContent =
+	| { greeting: string; name: string }
+	| { ok: true; timezone: string; formattedTime: string; isoTime: string }
+	| { ok: false; error: "invalid_timezone"; timezone: string };
+
+type ToolTextResult = {
+	content: Array<{ type: "text"; text: string }>;
+	structuredContent: ToolStructuredContent;
+	isError?: boolean;
+};
 
 const greetInputSchema = z.object({
 	name: z
@@ -28,10 +33,7 @@ const getTimeInputSchema = z.object({
 		.optional(),
 });
 
-function textResult(
-	text: string,
-	structuredContent: Record<string, unknown>,
-): ToolTextResult {
+function textResult(text: string, structuredContent: ToolStructuredContent): ToolTextResult {
 	return {
 		content: [{ type: "text", text }],
 		structuredContent,
@@ -114,7 +116,7 @@ function createServer(): McpServer {
 				const message =
 					`Invalid timezone "${requestedTimezone}". ` +
 					"Use an IANA timezone name such as 'UTC', 'America/New_York', or 'Asia/Karachi'.";
-				return {
+				const errorResult: ToolTextResult = {
 					content: [{ type: "text", text: message }],
 					structuredContent: {
 						ok: false,
@@ -123,6 +125,7 @@ function createServer(): McpServer {
 					},
 					isError: true,
 				};
+				return errorResult;
 			}
 
 			const formattedTime = formatCurrentTime(requestedTimezone);

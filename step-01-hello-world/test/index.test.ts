@@ -1,17 +1,33 @@
 import { exports } from "cloudflare:workers";
 import { describe, expect, it } from "vite-plus/test";
+import { z } from "zod";
 
-interface JsonRpcResponse {
-	jsonrpc: "2.0";
-	id: number;
-	result?: {
-		content?: { type: string; text?: string }[];
-		structuredContent?: Record<string, unknown>;
-		isError?: boolean;
-		tools?: { name: string }[];
-	};
-	error?: { code: number; message: string };
-}
+const jsonRpcResponseSchema = z.object({
+	jsonrpc: z.literal("2.0"),
+	id: z.number(),
+	result: z
+		.object({
+			content: z.array(z.object({ type: z.string(), text: z.string().optional() })).optional(),
+			structuredContent: z
+				.object({
+					greeting: z.string().optional(),
+					name: z.string().optional(),
+					ok: z.boolean().optional(),
+					error: z.string().optional(),
+					timezone: z.string().optional(),
+					formattedTime: z.string().optional(),
+					isoTime: z.string().optional(),
+				})
+				.optional(),
+			isError: z.boolean().optional(),
+			tools: z.array(z.object({ name: z.string() })).optional(),
+		})
+		.optional(),
+	error: z.object({ code: z.number(), message: z.string() }).optional(),
+});
+
+type JsonRpcResponse = z.infer<typeof jsonRpcResponseSchema>;
+type McpCallParams = { name?: string; arguments?: { name?: string; timezone?: string } };
 
 async function readJsonRpc(response: Response): Promise<JsonRpcResponse> {
 	const contentType = response.headers.get("content-type") ?? "";
@@ -28,15 +44,17 @@ async function readJsonRpc(response: Response): Promise<JsonRpcResponse> {
 		if (!last) {
 			throw new Error(`SSE response contained no JSON data: ${body}`);
 		}
-		return JSON.parse(last) as JsonRpcResponse;
+		const parsed: unknown = JSON.parse(last);
+		return jsonRpcResponseSchema.parse(parsed);
 	}
 
-	return (await response.json()) as JsonRpcResponse;
+	const parsed: unknown = await response.json();
+	return jsonRpcResponseSchema.parse(parsed);
 }
 
 async function callMcp(
 	method: string,
-	params: Record<string, unknown>,
+	params: McpCallParams,
 	id: number,
 ): Promise<JsonRpcResponse> {
 	const response = await exports.default.fetch("https://example.test/mcp", {

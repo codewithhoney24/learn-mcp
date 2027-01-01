@@ -85,6 +85,7 @@ Verified in this workspace session (2027-01-01, local workspace):
 - `npm test` passed (`vp test run`, Vitest/Cloudflare test runtime): **1 test file passed, 5 tests passed**.
 
 Tests in `test/index.test.ts` cover:
+
 - `tools/list` returns both `greet` and `get_time`.
 - `greet` returns the provided name in text and structured content.
 - 20 concurrent `greet` calls remain isolated (each response matches its own name).
