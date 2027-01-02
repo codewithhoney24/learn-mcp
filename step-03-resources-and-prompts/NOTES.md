@@ -37,6 +37,16 @@ Two possible future changes, neither needed for this step:
 
 ChatGPT custom MCP servers expose **tools** in the connector UI. **Resources and Prompts are not currently exposed** there, so the notes resources and the `summarize_notes` prompt were not tested in ChatGPT. The Step 03 resources and prompts were successfully verified using the **MCP Inspector**. **Claude Desktop** was connected and its tools were tested.
 
+## Screenshots
+
+The five PNG screenshots are in the root of `step-03-resources-and-prompts/` (not inside `src/`):
+
+- `step-03-resources-and-prompts/Chat-gpt-step-03-screen-shot-1.PNG` — ChatGPT screenshot 1
+- `step-03-resources-and-prompts/Chatgpt-step-03-screen-shot-2.PNG` — ChatGPT screenshot 2
+- `step-03-resources-and-prompts/Chatgpt-step-03-screen-shot-3.PNG` — ChatGPT screenshot 3
+- `step-03-resources-and-prompts/Claude-STEP-03-SCREEN-SHOT.PNG` — Claude screenshot 1
+- `step-03-resources-and-prompts/Claude-step-03-screenshot--01.PNG` — Claude screenshot 2
+
 ## Reflection
 
 - **What I learned about the three MCP primitives:** The model chooses tools, the host or user chooses resources, and the user chooses prompts, so each feature belongs to the primitive that matches who controls it.
